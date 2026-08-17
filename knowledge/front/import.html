@@ -1,0 +1,863 @@
+<!-- ./knowledge/front/import.html -->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库导入</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            /* 科技感背景 */
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 85% 30%, rgba(129, 140, 248, 0.08) 0%, transparent 50%),
+            linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            color: #e2e8f0;
+        }
+
+        h1 {
+            color: #f8fafc;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(56, 189, 248, 0.4);
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+            box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5));
+        }
+
+        .upload-text {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .flow-card {
+            margin-top: 24px;
+            padding: 20px 24px 24px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .flow-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 18px;
+            color: #e2e8f0;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .node-flow {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(58px, 1fr));
+            gap: 0;
+            position: relative;
+            padding: 6px 0 0;
+        }
+
+        .node-flow::before {
+            content: "";
+            position: absolute;
+            left: 7%;
+            right: 7%;
+            top: 19px;
+            height: 2px;
+            background: rgba(148, 163, 184, 0.35);
+        }
+
+        .flow-node {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.35;
+            z-index: 1;
+        }
+
+        .flow-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #1e293b;
+            border: 2px solid rgba(148, 163, 184, 0.55);
+            box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.9);
+            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .flow-dot::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.5);
+        }
+
+        .flow-node.done {
+            color: #d1fae5;
+        }
+
+        .flow-node.done .flow-dot {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.28), 0 0 0 4px rgba(15, 23, 42, 0.9);
+        }
+
+        .flow-node.done .flow-dot::after {
+            background: #10b981;
+        }
+
+        .flow-node.running {
+            color: #bae6fd;
+        }
+
+        .flow-node.running .flow-dot {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: #38bdf8;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.38), 0 0 0 4px rgba(15, 23, 42, 0.9);
+            animation: pulseNode 1.8s infinite;
+        }
+
+        .flow-node.running .flow-dot::after {
+            background: #38bdf8;
+        }
+
+        .flow-node.error {
+            color: #fecaca;
+        }
+
+        .flow-node.error .flow-dot {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: #ef4444;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.35), 0 0 0 4px rgba(15, 23, 42, 0.9);
+        }
+
+        .flow-node.error .flow-dot::after {
+            background: #ef4444;
+        }
+
+        .file-flow {
+            margin-top: 16px;
+        }
+
+        .file-message {
+            margin-top: 14px;
+            min-height: 20px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .file-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .file-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            font-size: 16px;
+        }
+
+        .file-size {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            min-width: 80px;
+            text-align: center;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-uploading {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .status-processing {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .status-error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .progress-wrapper {
+            margin-top: 8px;
+            display: none;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(15, 23, 42, 0.8);
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.2) 50%,
+                    rgba(255, 255, 255, 0) 100%
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .log-details {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #cbd5e1;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.6), rgba(30, 41, 59, 0.4));
+            border-radius: 12px;
+            padding: 16px 18px;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .log-details summary {
+            cursor: pointer;
+            user-select: none;
+            color: #e2e8f0;
+            outline: none;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.3px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .log-details[open] summary {
+            margin-bottom: 4px;
+        }
+
+        .log-details summary:hover {
+            color: #38bdf8;
+        }
+
+        .log-details summary::marker {
+            color: #475569;
+        }
+
+        .log-list {
+            margin: 8px 0 0 0;
+            padding: 0 0 0 20px;
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* 时间线竖线 */
+        .log-list::before {
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.3), rgba(16, 185, 129, 0.3));
+            border-radius: 1px;
+        }
+
+        .log-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .log-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .log-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .log-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .log-list li {
+            margin: 0;
+            padding: 10px 12px;
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            position: relative;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .log-list li:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 时间线节点圆点 */
+        .log-list li::before {
+            content: "";
+            position: absolute;
+            left: -17px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid #334155;
+            background: #1e293b;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.8);
+            z-index: 1;
+        }
+
+        .log-done {
+            color: #d1fae5;
+        }
+
+        .log-done::before {
+            background: #10b981 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4), 0 0 0 3px rgba(15, 23, 42, 0.8) !important;
+        }
+
+        .log-duration {
+            margin-left: auto;
+            font-size: 12px;
+            color: #67e8f9;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 2px 12px;
+            border-radius: 12px;
+            white-space: nowrap;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .log-running {
+            color: #bae6fd;
+            animation: pulseText 2s infinite;
+        }
+
+        .log-running::before {
+            background: #3b82f6 !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.5), 0 0 0 3px rgba(15, 23, 42, 0.8) !important;
+            animation: pulseNode 2s infinite !important;
+        }
+
+        @keyframes pulseText {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes pulseNode {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(59, 130, 246, 0.5), 0 0 0 3px rgba(15, 23, 42, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 14px rgba(59, 130, 246, 0.8), 0 0 0 3px rgba(15, 23, 42, 0.8);
+            }
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .node-flow {
+                overflow-x: auto;
+                grid-template-columns: repeat(7, 72px);
+                padding-bottom: 4px;
+            }
+
+            .file-item {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .file-info {
+                width: 100%;
+                margin-right: 0;
+            }
+
+            .status-badge {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📄 知识库文件导入</h1>
+
+    <div class="upload-area" id="dropZone">
+        <div class="upload-icon">☁️</div>
+        <div class="upload-text">点击或拖拽文件到此处 (PDF/MD)</div>
+        <input type="file" id="fileInput" class="file-input" accept=".pdf,.md" multiple>
+    </div>
+
+    <div class="flow-card">
+        <div class="flow-title">⌁ 导入流程</div>
+        <div id="globalFlow" class="node-flow"></div>
+    </div>
+
+    <div id="fileList" class="file-list">
+    </div>
+</div>
+
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const globalFlow = document.getElementById('globalFlow');
+
+    const POLL_INTERVAL_MS = 1500;
+    const TERMINAL_STATUS = new Set(['completed', 'failed']);
+    const FLOW_STEPS = [
+        {
+            key: 'entry_node',
+            label: '入口<br>检测',
+            names: ['entry_node', '检查文件', '入口检测']
+        },
+        {
+            key: 'pdf_to_md_node',
+            label: 'PDF<br>转MD',
+            names: ['pdf_to_md_node', 'PDF转Markdown', 'PDF转MD']
+        },
+        {
+            key: 'md_img_node',
+            label: '图片<br>处理',
+            names: ['md_img_node', 'md_to_img_node', 'Markdown图片处理', '图片处理']
+        },
+        {
+            key: 'document_spliter_node',
+            label: '文档<br>切分',
+            names: ['document_spliter_node', 'document_split_node', '文档切分']
+        },
+        {
+            key: 'item_name_recognition_node',
+            label: '商品名<br>识别',
+            names: ['item_name_recognition_node', '主体名称识别', '商品名识别']
+        },
+        {
+            key: 'embedding_chunks_node',
+            label: '向量<br>嵌入',
+            names: ['embedding_chunks_node', 'embedding_chunk_node', '向量生成', '向量嵌入']
+        },
+        {
+            key: 'milvus_import_node',
+            label: '写入<br>Milvus',
+            names: ['milvus_import_node', 'import_milvus_node', '导入向量数据库', '写入Milvus']
+        }
+    ];
+
+    renderFlow(globalFlow, {done: new Set(), running: new Set(), failed: false});
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+        handleFiles(fileInput.files);
+        fileInput.value = '';
+    });
+
+    dropZone.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        dropZone.style.borderColor = '#38bdf8';
+        dropZone.style.background = 'rgba(56, 189, 248, 0.08)';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+        dropZone.style.background = 'rgba(15, 23, 42, 0.4)';
+    });
+
+    dropZone.addEventListener('drop', (event) => {
+        event.preventDefault();
+        dropZone.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+        dropZone.style.background = 'rgba(15, 23, 42, 0.4)';
+        handleFiles(event.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+        Array.from(files || []).forEach(uploadFile);
+    }
+
+    async function uploadFile(file) {
+        const item = createFileItem(file);
+        setStatus(item, 'uploading', '上传中');
+        setProgress(item, 8);
+        setMessage(item, '准备上传文件');
+        updateFlow(item, [], ['upload_file']);
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                const message = await readErrorMessage(response);
+                throw new Error(message || `上传失败 (${response.status})`);
+            }
+
+            const result = await response.json();
+            item.taskId = result.task_id;
+            item.taskIdText.textContent = `任务ID：${result.task_id}`;
+            setMessage(item, result.message || '文件上传成功');
+            setStatus(item, 'processing', '处理中');
+            setProgress(item, 20);
+            updateFlow(item, [], ['entry_node']);
+
+            if (result.task_id) {
+                pollStatus(item, result.task_id);
+            }
+        } catch (error) {
+            setStatus(item, 'error', '失败');
+            setProgress(item, 100, true);
+            setMessage(item, error.message || '上传失败');
+            updateFlow(item, [], [], true);
+        }
+    }
+
+    async function pollStatus(item, taskId) {
+        try {
+            const response = await fetch(`/status/${encodeURIComponent(taskId)}`, {
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                const message = await readErrorMessage(response);
+                throw new Error(message || `状态查询失败 (${response.status})`);
+            }
+
+            const status = await response.json();
+            renderStatus(item, status);
+
+            if (!TERMINAL_STATUS.has(status.status)) {
+                window.setTimeout(() => pollStatus(item, taskId), POLL_INTERVAL_MS);
+            }
+        } catch (error) {
+            setStatus(item, 'error', '状态异常');
+            setMessage(item, error.message || '状态查询失败');
+            updateFlow(item, [], [], true);
+        }
+    }
+
+    function renderStatus(item, status) {
+        const doneList = Array.isArray(status.done_list) ? status.done_list : [];
+        const runningList = Array.isArray(status.running_list) ? status.running_list : [];
+        const durations = status.durations || {};
+
+        updateFlow(item, doneList, runningList, status.status === 'failed');
+
+        if (status.status === 'completed') {
+            setStatus(item, 'completed', '完成');
+            setProgress(item, 100);
+            setMessage(item, '处理完成');
+            return;
+        }
+
+        if (status.status === 'failed') {
+            setStatus(item, 'error', '失败');
+            setProgress(item, 100, true);
+            setMessage(item, '处理失败');
+            return;
+        }
+
+        setStatus(item, 'processing', '处理中');
+        const doneSteps = normalizeStepSet(doneList).size;
+        const runningSteps = normalizeStepSet(runningList).size;
+        const progress = Math.min(95, Math.round(((doneSteps + runningSteps * 0.5) / FLOW_STEPS.length) * 100));
+        setProgress(item, progress);
+        setMessage(item, getCurrentMessage(doneList, runningList, durations));
+    }
+
+    function createFileItem(file) {
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = `
+            <div class="file-info">
+                <div class="file-header">
+                    <span class="file-name"></span>
+                    <span class="file-size"></span>
+                </div>
+                <div class="progress-wrapper" style="display:block">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <div class="progress-text">0%</div>
+                </div>
+                <div class="file-flow node-flow"></div>
+                <div class="file-message">等待上传</div>
+                <div class="task-id" style="color:#94a3b8;font-size:12px;margin-top:8px"></div>
+            </div>
+            <span class="status-badge status-uploading">上传中</span>
+        `;
+
+        item.querySelector('.file-name').textContent = file.name;
+        item.querySelector('.file-size').textContent = formatBytes(file.size);
+        fileList.prepend(item);
+
+        return {
+            root: item,
+            badge: item.querySelector('.status-badge'),
+            progressBar: item.querySelector('.progress-bar'),
+            progressText: item.querySelector('.progress-text'),
+            flow: item.querySelector('.file-flow'),
+            message: item.querySelector('.file-message'),
+            taskIdText: item.querySelector('.task-id')
+        };
+
+        renderFlow(refs.flow, {done: new Set(), running: new Set(), failed: false});
+        return refs;
+    }
+
+    function setStatus(item, status, text) {
+        item.badge.className = `status-badge status-${status}`;
+        item.badge.textContent = text;
+    }
+
+    function setProgress(item, value, isError = false) {
+        const progress = Math.max(0, Math.min(100, value));
+        item.progressBar.style.width = `${progress}%`;
+        item.progressBar.style.background = isError
+            ? 'linear-gradient(135deg, #ef4444, #dc2626)'
+            : 'linear-gradient(135deg, #38bdf8, #10b981)';
+        item.progressText.textContent = `${progress}%`;
+    }
+
+    function setMessage(item, text) {
+        item.message.textContent = text;
+    }
+
+    function updateFlow(item, doneList, runningList, failed = false) {
+        const done = normalizeStepSet(doneList);
+        const running = normalizeStepSet(runningList);
+        renderFlow(item.flow, {done, running, failed});
+        renderFlow(globalFlow, {done, running, failed});
+    }
+
+    function normalizeStepSet(list) {
+        const values = new Set(list || []);
+        const matched = new Set();
+
+        FLOW_STEPS.forEach((step) => {
+            if (step.names.some((name) => values.has(name))) {
+                matched.add(step.key);
+            }
+        });
+
+        return matched;
+    }
+
+    function renderFlow(container, state) {
+        container.innerHTML = FLOW_STEPS.map((step) => {
+            const status = state.failed && !state.done.has(step.key) && !state.running.has(step.key)
+                ? ''
+                : state.done.has(step.key)
+                    ? 'done'
+                    : state.running.has(step.key)
+                        ? 'running'
+                        : '';
+
+            return `
+                <div class="flow-node ${status}" data-step="${step.key}">
+                    <span class="flow-dot"></span>
+                    <span>${step.label}</span>
+                </div>
+            `;
+        }).join('');
+
+        if (state.failed) {
+            const activeNode = container.querySelector('.flow-node.running');
+            if (activeNode) {
+                activeNode.classList.remove('running');
+                activeNode.classList.add('error');
+            }
+        }
+    }
+
+    function getCurrentMessage(doneList, runningList, durations) {
+        if (runningList.length) {
+            return `正在处理：${runningList.join('、')}`;
+        }
+
+        if (doneList.length) {
+            const latest = doneList[doneList.length - 1];
+            const duration = durations[latest];
+            return duration === undefined ? `已完成：${latest}` : `已完成：${latest}（${duration}s）`;
+        }
+
+        return '等待后台任务开始';
+    }
+
+    async function readErrorMessage(response) {
+        try {
+            const data = await response.json();
+            if (typeof data.detail === 'string') {
+                return data.detail;
+            }
+            return JSON.stringify(data.detail || data);
+        } catch {
+            return response.text();
+        }
+    }
+
+    function formatBytes(bytes) {
+        if (!bytes) {
+            return '0 B';
+        }
+
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const size = bytes / Math.pow(1024, index);
+        return `${size.toFixed(size >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+    }
+</script>
+
+</body>
+</html>

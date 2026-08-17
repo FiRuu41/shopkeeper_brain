@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+knowledge/.env
+knowledge/.env.*
+!knowledge/.env.example
+*.pem
+*.key
+*.crt
+credentials.json
+token.json
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Runtime data and local generated files
+knowledge/temp_data/
+knowledge/processor/import_process/import_files/
+knowledge/processor/import_process/output/
+knowledge/uploads/
+logs/
+*.log
+
+# Local scratch tests and browser artifacts
+knowledge/test/
+.playwright-cli/
+output/playwright/
+
+# OS files
+.DS_Store
+Thumbs.db
