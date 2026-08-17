@@ -1,3 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
 minio
 langchain-openai
 langgraph
@@ -5,6 +9,7 @@ grandalf
 pymilvus[milvus_lite]
 pymilvus[model]
 sentence-transformers
+FlagEmbedding
 neo4j
 pymongo
 mineru[all]

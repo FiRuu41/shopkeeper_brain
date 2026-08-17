@@ -39,6 +39,7 @@ knowledge/temp_data/
 knowledge/processor/import_process/import_files/
 knowledge/processor/import_process/output/
 knowledge/uploads/
+volumes/
 logs/
 *.log
 
