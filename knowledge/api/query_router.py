@@ -24,7 +24,7 @@ from knowledge.utils.sse_util import create_sse_queue, sse_generator
 from knowledge.utils.task_util import get_task_info, get_task_result
 
 # 1. 创建 FastAPI
-app = FastAPI(description="掌柜智库查询服务", version="v1.0")
+app = FastAPI(description="查询服务", version="v1.0")
 
 # 2. 跨域配置
 app.add_middleware(

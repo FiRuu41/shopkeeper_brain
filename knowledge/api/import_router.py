@@ -12,7 +12,7 @@ from knowledge.services.upload_service import UploadService
 
 # 创建FastAPI实例
 
-app = FastAPI(description="掌柜智库文档导入服务",version="1.0.0")
+app = FastAPI(description="文档导入服务",version="1.0.0")
 
 # 跨域处理
 app.add_middleware(

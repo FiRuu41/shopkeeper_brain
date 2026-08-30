@@ -72,7 +72,7 @@ class MdImgNode(BaseNode):
         img_info_list = []
         if not md_img_path_obj.exists():
             self.logger.info("未找到 images 目录，跳过图片处理流程。")
-            return state
+            return img_info_list
         # 1 遍历图片目录中所有的图片
         for img_name in os.listdir(md_img_path_obj):
             # 2 过滤图片后缀
