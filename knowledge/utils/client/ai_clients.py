@@ -29,6 +29,8 @@ class AIClients(BaseClientManager):
     def get_llm_client(cls, response_format: bool = True) -> ChatOpenAI:
         """文本和图片共用 DeepSeek Flash，按是否需要 JSON 分开缓存。"""
         if response_format:
+            return cls._get_or_create("_json_client", cls._json_lock, lambda: cls._create_llm_client(True))
+        return cls._get_or_create("_text_client", cls._text_lock, lambda: cls._create_llm_client(False))
 
     @classmethod
     def _create_llm_client(cls, response_format: bool) -> ChatOpenAI:
