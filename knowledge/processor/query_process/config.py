@@ -70,20 +70,6 @@ class QueryConfig:
         default_factory=lambda: float(os.getenv("ITEM_NAME_SPARSE_WEIGHT", "0.5"))
     )
 
-    # ==================== LLM 配置 ====================
-    openai_api_base: str = field(
-        default_factory=lambda: os.getenv("OPENAI_API_BASE", "")
-    )
-    openai_api_key: str = field(
-        default_factory=lambda: os.getenv("OPENAI_API_KEY", "")
-    )
-    default_model: str = field(
-        default_factory=lambda: os.getenv("MODEL", "")
-    )
-    item_model: str = field(
-        default_factory=lambda: os.getenv("ITEM_MODEL", "")
-    )
-
     # ==================== Milvus 配置 ====================
     milvus_url: str = field(
         default_factory=lambda: os.getenv("MILVUS_URL", "")

@@ -50,7 +50,7 @@ item_name_confirmed_node
 
 - Python 3.12
 - Docker Desktop，包含 Docker Compose v2
-- 能访问 DashScope API 的网络环境
+- 能访问 DeepSeek API 和 DashScope MCP 联网搜索的网络环境
 - 能运行本地 BGE-M3 和 BGE-Reranker 的 CPU 或 GPU 环境
 
 项目的 Docker Compose 文件只负责基础设施容器。两个 FastAPI 服务默认在宿主机的 Python 虚拟环境中运行，因此不需要构建应用镜像。
@@ -150,24 +150,11 @@ Copy-Item knowledge/.env.example knowledge/.env
 
 然后编辑 `knowledge/.env`，至少填写以下配置。
 
-### LLM、VLM 和 DashScope
+### DeepSeek 文本和图像理解
 
-```dotenv
-OPENAI_API_KEY=你的DashScope兼容模式API密钥
-OPENAI_API_BASE=https://dashscope.aliyuncs.com/compatible-mode/v1
-LLM_DEFAULT_MODEL=qwen-plus
-MODEL=qwen-plus
-ITEM_MODEL=qwen-plus
-VL_MODEL=qwen-vl-plus
-```
+在启动两个 API 的环境中设置 `DEEPSEEK_API_KEY`，无需把密钥写进项目文件。若刚设置 Windows 用户环境变量，请重新打开终端或 IDE，让新进程继承变量。可在 PowerShell 中运行 `[bool]$env:DEEPSEEK_API_KEY` 检查是否已设置。
 
-代码中 `AIClients` 使用 `LLM_DEFAULT_MODEL` 创建通用 LLM 客户端；导入和查询流程配置还会读取 `MODEL`、`ITEM_MODEL` 和 `VL_MODEL`。为了避免模型配置不一致，首次运行时建议先让 `LLM_DEFAULT_MODEL` 和 `MODEL` 使用同一个可用模型。
-
-其中：
-
-- LLM 用于商品名识别、查询改写和最终答案生成。
-- VLM 用于带图片的 Markdown 文档图片摘要；没有图片的文档不会调用图片摘要接口。
-- `OPENAI_API_BASE` 使用 OpenAI 兼容接口时填写兼容模式地址，不要把 MCP 地址填到这里。
+`AIClients` 通过 `https://api.deepseek.com` 调用 `deepseek-flash`，开启思考模式并设置 `reasoning_effort="high"`。商品名识别、查询改写、HyDE、问答和图片摘要共用这些设置。无图文档跳过图片摘要。向量生成和重排序继续使用本地 BGE 模型。
 
 ### BGE-M3 和 BGE-Reranker
 
@@ -220,7 +207,7 @@ MCP_DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/api/v1/mcps/WebSearch/mcp
 MCP_DASHSCOPE_API_KEY=你的DashScopeAPI密钥
 ```
 
-如果密钥缺失或无效，查询阶段会出现 `401 Unauthorized`，查询任务会失败。这个配置使用的 API 密钥和 OpenAI 兼容接口可以是同一个 DashScope 密钥，但必须分别填写到对应变量。
+联网搜索使用独立的 DashScope MCP 密钥。请勿将 DeepSeek 密钥填入 `MCP_DASHSCOPE_API_KEY`。
 
 ### MinerU 和 Neo4j
 
@@ -387,7 +374,7 @@ DELETE /history/{session_id}
 
 ### 报错 `404` 或 MCP `401 Unauthorized`
 
-模型接口的 404 通常是模型名或兼容 API 地址不匹配；MCP 401 则表示 `MCP_DASHSCOPE_API_KEY` 无效、为空或没有权限。分别检查 `OPENAI_API_BASE`、`LLM_DEFAULT_MODEL`、`VL_MODEL` 和 MCP 两组配置。
+模型接口返回 404 时，请检查 DeepSeek 服务地址和模型名。模型认证失败时检查启动进程的 `DEEPSEEK_API_KEY`。MCP 返回 401 时检查 `MCP_DASHSCOPE_API_KEY` 和联网搜索权限。
 
 ### 报错找不到图片或本地文件
 

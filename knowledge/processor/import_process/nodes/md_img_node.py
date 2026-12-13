@@ -7,6 +7,9 @@ import time
 from pathlib import Path
 from typing import Tuple, List, Dict, Deque
 from collections import deque
+from io import BytesIO
+
+from PIL import Image
 
 from knowledge.processor.import_process.base import BaseNode, T, setup_logging
 from knowledge.processor.import_process.exceptions import StateFieldError, ImageProcessingError
@@ -204,7 +207,7 @@ class MdImgNode(BaseNode):
 
     def _generate_image_summaries(self, img_info_list) -> Dict[str,str]:
         """
-        调用千问VLM生成图片摘要
+        调用 DeepSeek 生成图片摘要
         Args:
             img_info_list:
 
@@ -215,7 +218,9 @@ class MdImgNode(BaseNode):
         """
         image_summaries = {}
         # 1.创建VLM客户端
-        vlm_clinet = AIClients.get_vlm_client()
+        if not img_info_list:
+            return image_summaries
+        vlm_clinet = AIClients.get_llm_client(response_format=False)
 
         # 2.遍历图片信息列表
         request_timestamps: Deque[float] = deque()
@@ -243,6 +248,13 @@ class MdImgNode(BaseNode):
         with open(img_path,"rb") as f:
             try:
                 img_data = f.read()
+                with Image.open(BytesIO(img_data)) as image:
+                    mime = image.get_format_mimetype()
+                    if image.format == "BMP":
+                        # DeepSeek 不接受 BMP，仅转换请求中的图片。
+                        buffer = BytesIO()
+                        image.save(buffer, format="PNG")
+                        img_data, mime = buffer.getvalue(), "image/png"
                 img_data_str = base64.b64encode(img_data).decode()
             except IOError as e:
                 raise ImageProcessingError(f"图片文件读取失败：{e}")
@@ -258,19 +270,16 @@ class MdImgNode(BaseNode):
                     {
                         "type": "image_url",
                         "image_url": {
-                            "url": f"data:image/jpeg;base64,{img_data_str}"
+                            "url": f"data:{mime};base64,{img_data_str}"
                         },
                     }
                 ]
             }
         ]
         # 4. 调用VLM
-        completion = vlm_client.chat.completions.create(
-            model=self.config.vl_model,
-            messages=messages
-        )
+        completion = vlm_client.invoke(messages)
         # 5.返回生成的图片摘要
-        return completion.choices[0].message.content.strip()
+        return completion.content.strip()
 
     def _upload_img_and_update_md(self, document_name, md_content, img_info_list, image_summaries) -> str:
         """
